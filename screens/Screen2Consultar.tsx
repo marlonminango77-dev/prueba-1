@@ -27,6 +27,7 @@ export default function Screen2Consultar() {
         return;
       }
       setRecordatorios((data ?? []) as Recordatorio[]);
+      setCargando(false);
   }
 
   async function buscar() {

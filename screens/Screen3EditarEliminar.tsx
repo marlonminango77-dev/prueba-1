@@ -22,41 +22,41 @@ export default function Screen3EditarEliminar() {
     setDescripcion('');
   }
 
-  async function cargarRegistro() {
-    const numero = Number(idEditar);
+ async function cargarRegistro() {
+  const numero = Number(idEditar);
 
-    if (!Number.isInteger(numero) || numero <= 0) {
-      Alert.alert('ID inválido', 'Ingrese un ID numérico.');
+  if (!Number.isInteger(numero) || numero <= 0) {
+    Alert.alert('ID inválido', 'Ingrese un ID numérico.');
+    return;
+  }
+
+  try {
+    setProcesando(true);
+
+    const { data, error } = await supabase
+      .from('recordatorios')
+      .select('*')
+      .eq('id', numero)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      Alert.alert('Sin resultados', 'No existe un registro con ese ID.');
       return;
     }
 
-    
-      setProcesando(true);
+    setTitulo(data.titulo);
+    setHora(data.hora);
+    setCategoria(data.categoria);
+    setDescripcion(data.descripcion);
 
-      const { data, error } = await supabase
-        .from('recordatorios')
-        .select('*')
-        .eq('id', numero)
-        .maybeSingle();
-
-      if (error) {
-        Alert.alert('Error', error.message);
-        return;
-      }
-
-      if (!data) {
-        Alert.alert(
-          'Sin resultados',
-          'No existe un registro con ese ID.',
-        );
-        return;
-      }
-
-      setTitulo(data.titulo);
-      setHora(data.hora);
-      setCategoria(data.categoria);
-      setDescripcion(data.descripcion);
+  } catch (error: any) {
+    Alert.alert('Error', error.message);
+  } finally {
+    setProcesando(false);
   }
+}
 
   async function guardarEdicion() {
     const numero = Number(idEditar);
